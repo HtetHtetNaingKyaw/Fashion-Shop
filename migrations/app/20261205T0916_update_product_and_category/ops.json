@@ -1,0 +1,171 @@
+[
+  {
+    "id": "renameNativeEnumValue.Category.ACCESSORIES.CHILD",
+    "label": "Rename value \"ACCESSORIES\" to \"CHILD\" on enum type \"Category\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "Category"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum value \"ACCESSORIES\" exists on \"Category\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid JOIN pg_namespace n ON t.typnamespace = n.oid WHERE n.nspname = $1 AND t.typname = $2 AND e.enumlabel = $3) AS \"result\"",
+        "params": [
+          "public",
+          "Category",
+          "ACCESSORIES"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"ACCESSORIES\" in enum type \"Category\""
+        }
+      },
+      {
+        "description": "ensure enum value \"CHILD\" is absent from \"Category\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid JOIN pg_namespace n ON t.typnamespace = n.oid WHERE n.nspname = $1 AND t.typname = $2 AND e.enumlabel = $3) AS \"result\"",
+        "params": [
+          "public",
+          "Category",
+          "CHILD"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"CHILD\" in enum type \"Category\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename value \"ACCESSORIES\" to \"CHILD\" on enum type \"Category\"",
+        "sql": "ALTER TYPE \"public\".\"Category\" RENAME VALUE 'ACCESSORIES' TO 'CHILD'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify enum value \"CHILD\" exists on \"Category\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid JOIN pg_namespace n ON t.typnamespace = n.oid WHERE n.nspname = $1 AND t.typname = $2 AND e.enumlabel = $3) AS \"result\"",
+        "params": [
+          "public",
+          "Category",
+          "CHILD"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"CHILD\" in enum type \"Category\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.product.imageUrl",
+    "label": "Add column \"imageUrl\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "imageUrl",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"imageUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "imageUrl"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"imageUrl\" on \"product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"imageUrl\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"imageUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"imageUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "imageUrl"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"imageUrl\" on \"product\""
+        }
+      },
+      {
+        "description": "verify column \"imageUrl\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "imageUrl",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.product.product_sku_key",
+    "label": "Drop index \"product_sku_key\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "product_sku_key",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"product_sku_key\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"product_sku_key\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"product_sku_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"product_sku_key\"",
+        "sql": "DROP INDEX \"public\".\"product_sku_key\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"product_sku_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"product_sku_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"product_sku_key\""
+        }
+      }
+    ]
+  }
+]

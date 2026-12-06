@@ -1,9 +1,8 @@
-import React from 'react'
+import VerifyOtpForm from "@/components/auth/verify-otp-form";
+import React from "react";
 
 const VerifyOtp = () => {
-  return (
-    <div>VerifyOtp</div>
-  )
-}
+  return <VerifyOtpForm />;
+};
 
-export default VerifyOtp
+export default VerifyOtp;

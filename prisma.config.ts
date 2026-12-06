@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import { definePrismaConfig } from "prisma/config";
 import { defineConfig as ormConfig } from "@prisma/orm-postgres/config";
@@ -8,7 +7,7 @@ export default definePrismaConfig({
     contract: "./prisma8/contract.prisma",
     output: "src/prisma",
     db: {
-      connection: process.env["DATABASE_URL"]!,
+      connection: process.env["DATABASE_URL_UNPOOLED"]!,
     },
   }),
 });

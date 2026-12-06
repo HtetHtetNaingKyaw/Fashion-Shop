@@ -17,7 +17,9 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
   },
-
+  emailVerification: {
+    autoSignInAfterVerification: true,
+  },
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -47,10 +49,11 @@ export const auth = betterAuth({
           "sign-in": "Your sign-in OTP",
         };
 
-        await sendEmail({
-          to: email,
-          subject: subjects[type] ?? "Your verification code",
-          html: `
+        try {
+          const result = await sendEmail({
+            to: email,
+            subject: subjects[type] ?? "Your verification code is",
+            html: `
             <div>
               <h2>Fashion Shop</h2>
               <p>Your verification code is:</p>
@@ -58,7 +61,12 @@ export const auth = betterAuth({
               <p>Please use this code to continue.</p>
             </div>
           `,
-        });
+          });
+          console.log("OTP email successfully submitted:", result);
+        } catch (error) {
+          console.error("OTP email error:", error);
+          throw error;
+        }
       },
     }),
 

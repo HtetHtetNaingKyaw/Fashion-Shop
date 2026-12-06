@@ -7,8 +7,8 @@ import ShopHeader from "@/components/layout/shop-header";
 const ShopLayoutFallback = () => {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className=" sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-        <div className="flex h-16 items-center px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 justify-between gap-4">
+      <header className="bg-background/95 sticky top-0 z-40 border-b backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Skeleton className="h-8 w-32 rounded-md" />
           <div className="flex items-center gap-4">
             {Array.from({ length: 5 }).map((_, index) => (
@@ -44,11 +44,13 @@ const ShopShell = async ({ children }: { children: React.ReactNode }) => {
   const session = await getSession();
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       {/* ShopHeader */}
       <ShopHeader />
-      {children}
-    </>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8">
+        {children}
+      </main>
+    </div>
   );
 };
 

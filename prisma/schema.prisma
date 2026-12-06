@@ -1,7 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
   provider = "prisma-client"
@@ -11,27 +7,10 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-enum PaymentMethod {
-  CREDIT_CARD
-  PAYPAL
-  BANK_TRANSFER
-  CASH_ON_DELIVERY
-}
 
-enum Category {
-  MEN
-  WOMEN
-  KIDS
-  TEENS
-  ACCESSORIES
-}
-
-enum OrderStatus {
-  PENDING
-  PROCESSING
-  SHIPPED
-  DELIVERED
-  CANCELLED
+enum UserRole {
+  USER
+  ADMIN
 }
 
 model User {
@@ -40,12 +19,12 @@ model User {
   email         String     @unique(map: "user_email_key")
   emailVerified Boolean
   image         String?
+  role          UserRole   @default(USER)
+  isFrozen      Boolean    @default(false)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   accounts      Account[]
   sessions      Session[]
-  cartItems     CartItem[]
-  orders        Order[]
 
   @@map("user")
 }
@@ -92,83 +71,4 @@ model Verification {
   updatedAt  DateTime?
 
   @@map("verification")
-}
-
-model Product {
-  id          String           @id(map: "product_pkey")
-  name        String
-  slug        String           @unique(map: "product_slug_key")
-  description String?
-  price       Decimal          @db.Decimal(10, 2)
-  category    Category
-  isActive    Boolean          @default(true)
-  sku         String           @unique(map: "product_sku_key")
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  variants    ProductVariant[]
-
-  @@map("product")
-}
-
-model ProductVariant {
-  id         String      @id(map: "product_variant_pkey")
-  productId  String
-  name       String
-  size       String
-  color      String
-  stock      Int         @default(0)
-  imageUrl   String
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "product_variant_productId_fkey")
-  orderItems OrderItem[]
-  cartItems  CartItem[]
-
-  @@unique([productId, size, color], map: "product_variant_productId_size_color_key")
-  @@map("product_variant")
-}
-
-model Order {
-  id            String        @id(map: "order_pkey")
-  userId        String
-  user          User          @relation(fields: [userId], references: [id], map: "order_userId_fkey")
-  totalAmount   Decimal       @db.Decimal(10, 2)
-  status        OrderStatus   @default(PENDING)
-  paymentMethod PaymentMethod @default(CASH_ON_DELIVERY)
-  address       String
-  ContactNumber String
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  items         OrderItem[]
-
-  @@map("order")
-}
-
-model OrderItem {
-  id               String         @id(map: "order_item_pkey")
-  orderId          String
-  productVariantId String
-  size             String
-  color            String
-  quantity         Int
-  unitPrice        Decimal        @db.Decimal(10, 2)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  order            Order          @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "order_item_orderId_fkey")
-  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "order_item_productVariantId_fkey")
-
-  @@map("order_item")
-}
-
-model CartItem {
-  userId           String
-  productVariantId String
-  quantity         Int            @default(1)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "cart_item_userId_fkey")
-  productVariant   ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "cart_item_productVariantId_fkey")
-
-  @@id([userId, productVariantId])
-  @@map("cart_item")
 }

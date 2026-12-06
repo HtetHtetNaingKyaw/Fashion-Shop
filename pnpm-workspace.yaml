@@ -5,6 +5,8 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   workerd: true
+minimumReleaseAgeExclude:
+  - prisma@8.0.0-rc.30
 overrides:
   '@types/react': 19.2.18
   '@types/react-dom': 19.2.4

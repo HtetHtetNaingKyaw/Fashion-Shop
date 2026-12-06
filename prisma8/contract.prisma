@@ -1,6 +1,5 @@
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
-
 namespace public {
   model User {
     id            String             @id(map: "user_pkey")
@@ -9,9 +8,9 @@ namespace public {
     emailVerified Boolean
     isFrozen      Boolean            @default(false)
     image         String?
-    role          pg.enum(UserRole) @default("USER")
-    createdAt     TimestampString(3) @default(now())
-    updatedAt     TimestampString(3)
+    role          pg.enum(UserRole)  @default("USER")
+    createdAt     temporal.CreatedAt
+    updatedAt     temporal.UpdatedAt
     accounts      Account[]
     cartItems     CartItem[]
     orders        Order[]
@@ -33,41 +32,40 @@ namespace public {
     refreshTokenExpiresAt TimestampString(3)?
     scope                 String?
     password              String?
-    createdAt             TimestampString(3)  @default(now())
-    updatedAt             TimestampString(3)
+    createdAt             temporal.CreatedAt
+    updatedAt             temporal.UpdatedAt
     user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "account_userId_fkey", index: false)
 
     @@map("account")
   }
 
   model Product {
-    id              String             @id(map: "product_pkey")
-    name            String
-    slug            String
-    description     String?
-    price           Numeric(10, 2)
-    category        pg.enum(Category)
-    isActive        Boolean            @default(true)
-    sku             String
-    createdAt       TimestampString(3) @default(now())
-    updatedAt       TimestampString(3)
-    productVariants ProductVariant[]
+  id              String             @id(map: "product_pkey") @onCreate(cuid(2))
+  name            String
+  slug            String
+  description     String?
+  sku             String
+  price           Numeric(10, 2)
+  category        pg.enum(Category)
+  imageUrl        String?
+  isActive        Boolean            @default(true)
+  createdAt       temporal.CreatedAt
+  updatedAt       temporal.UpdatedAt
+  productVariants ProductVariant[]
+  productToUsers  ProductToUser[]
 
-    @@index([sku], map: "product_sku_key", unique: true)
-    @@index([slug], map: "product_slug_key", unique: true)
-    @@map("product")
-  }
-
+  @@index([slug], map: "product_slug_key", unique: true)
+  @@map("product")
+}
   model ProductVariant {
-    id         String             @id(map: "product_variant_pkey")
+    id         String             @id(map: "product_variant_pkey") @onCreate(cuid(2))
     productId  String
-    name       String
     size       String
     color      String
     stock      Int                @default(0)
     imageUrl   String
-    createdAt  TimestampString(3) @default(now())
-    updatedAt  TimestampString(3)
+    createdAt  temporal.CreatedAt
+    updatedAt  temporal.UpdatedAt
     cartItems  CartItem[]
     orderItems OrderItem[]
     product    Product            @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "product_variant_productId_fkey", index: "product_variant_productId_size_color_key")
@@ -80,8 +78,8 @@ namespace public {
     userId           String
     productVariantId String
     quantity         Int                @default(1)
-    createdAt        TimestampString(3) @default(now())
-    updatedAt        TimestampString(3)
+    createdAt        temporal.CreatedAt
+    updatedAt        temporal.UpdatedAt
     productVariant   ProductVariant     @relation(fields: [productVariantId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "cart_item_productVariantId_fkey", index: false)
     user             User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "cart_item_userId_fkey", index: "cart_item_pkey")
 
@@ -90,15 +88,15 @@ namespace public {
   }
 
   model Order {
-    id            String                 @id(map: "order_pkey")
+    id            String                 @id(map: "order_pkey") @onCreate(cuid(2))
     userId        String
     totalAmount   Numeric(10, 2)
     status        pg.enum(OrderStatus)   @default("PENDING")
     paymentMethod pg.enum(PaymentMethod) @default("CASH_ON_DELIVERY")
     address       String
     contactNumber String                 @map("ContactNumber")
-    createdAt     TimestampString(3)     @default(now())
-    updatedAt     TimestampString(3)
+    createdAt     temporal.CreatedAt
+    updatedAt     temporal.UpdatedAt
     orderItems    OrderItem[]
     user          User                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "order_userId_fkey", index: false)
 
@@ -113,20 +111,43 @@ namespace public {
     color            String
     quantity         Int
     unitPrice        Numeric(10, 2)
-    createdAt        TimestampString(3) @default(now())
-    updatedAt        TimestampString(3)
+    createdAt        temporal.CreatedAt
+    updatedAt        temporal.UpdatedAt
     order            Order              @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "order_item_orderId_fkey", index: false)
     productVariant   ProductVariant     @relation(fields: [productVariantId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "order_item_productVariantId_fkey", index: false)
 
     @@map("order_item")
   }
 
+  model PendingRegisteration {
+    email        String             @id(map: "pending_registeration_pkey")
+    name         String
+    passwordHash String
+    expiresAt    TimestampString(3)
+    createdAt    temporal.CreatedAt
+    updatedAt    temporal.UpdatedAt
+
+    @@index([expiresAt], map: "pending_registeration_expiresAt_idx", unique: true)
+    @@map("pending_registeration")
+  }
+
+  model ProductToUser {
+    a       String  @map("A")
+    b       String  @map("B")
+    product Product @relation(fields: [a], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "product_to_user_a_fkey", index: false)
+    user    User    @relation(fields: [b], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "product_to_user_b_fkey", index: false)
+
+    @@id([a, b], map: "_Product_to_user_AB_pkey")
+    @@index([b], map: "_Product_to_user_b_idx")
+    @@map("_Product_to_user")
+  }
+
   model Session {
     id        String             @id(map: "session_pkey")
     expiresAt TimestampString(3)
     token     String
-    createdAt TimestampString(3) @default(now())
-    updatedAt TimestampString(3)
+    createdAt temporal.CreatedAt
+    updatedAt temporal.UpdatedAt
     ipAddress String?
     userAgent String?
     userId    String
@@ -137,12 +158,12 @@ namespace public {
   }
 
   model Verification {
-    id         String              @id(map: "verification_pkey")
+    id         String             @id(map: "verification_pkey")
     identifier String
     value      String
     expiresAt  TimestampString(3)
-    createdAt  TimestampString(3)?
-    updatedAt  TimestampString(3)?
+    createdAt  temporal.CreatedAt
+    updatedAt  temporal.UpdatedAt
 
     @@map("verification")
   }
@@ -152,7 +173,7 @@ namespace public {
     WOMEN = "WOMEN"
     KIDS = "KIDS"
     TEENS = "TEENS"
-    ACCESSORIES = "ACCESSORIES"
+    CHILD = "CHILD"
   }
 
   native_enum OrderStatus {

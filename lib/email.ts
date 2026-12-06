@@ -15,23 +15,27 @@ interface SendEmailParams {
 }
 
 export const sendEmail = async ({ to, subject, html }: SendEmailParams) => {
-  try {
-    const { data, error } = await resend.emails.send({
-      from: "onboarding@resend.dev",
-      to,
-      subject,
-      html,
+  const { data, error } = await resend.emails.send({
+    from: "onboarding@resend.dev",
+    to,
+    subject,
+    html,
+  });
+
+  if (error) {
+    console.error("Resend API failed:", {
+      name: error.name,
+      message: error.message,
     });
 
-    if (error) {
-      console.error("Resend error:", error);
-      throw new Error(error.message);
-    }
-
-    console.log("Email sent successfully:", data?.id);
-    return data;
-  } catch (error) {
-    console.error("Failed to send email:", error);
-    throw error;
+    throw new Error(error.message);
   }
+
+  if (!data?.id) {
+    throw new Error("Resend did not return an email ID.");
+  }
+
+  console.log("Email submitted successfully:", data.id);
+
+  return data;
 };

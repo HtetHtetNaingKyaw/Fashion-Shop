@@ -5,10 +5,12 @@ import { Controller, useForm } from "react-hook-form";
 // import { toast } from "sonner"
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import {useRouter} from "next/navigation"
-import {useTransition} from "react"
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
+
 import {
   Field,
   FieldError,
@@ -17,12 +19,16 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RegisterFormInput, registerSchema } from "@/lib/validations/auth";
-import {signUp,emailOtp} from "@/lib/auth-client"
- 
-export function SignupForm() {
- const router  =  useRouter()
+import { signUp, emailOtp } from "@/lib/auth-client";
+import { registerUser } from "@/app/actions/auth";
+import AuthFormPanel from "./auth-form-panel";
+import Link from "next/link";
+import GoogleSignInButton from "./google-signin-btn";
 
- const [isPending, startTransition] = useTransition()
+export function SignupForm() {
+  const router = useRouter();
+
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm<RegisterFormInput>({
     resolver: zodResolver(registerSchema),
@@ -34,125 +40,168 @@ export function SignupForm() {
     },
   });
 
-  function onSubmit(data: RegisterFormInput ) {
+  function onSubmit(data: RegisterFormInput) {
     startTransition(async () => {
-    const {error:signUpError}=  await signUp.email({
-        name: data.name,
-        email: data.email,
-        password: data.password,
-      })
+      const result = await registerUser(data);
 
-      if(signUpError){
-        form.setError("root", {message: signUpError.message ?? "Registeration Failed!" })
+      if (!result.success) {
+        if (result.code === "ACCOUNT_FROZEN") {
+          router.push("/login/frozen");
+          return;
+        }
+
+        if (result.fieldErrors) {
+          Object.entries(result.fieldErrors).forEach(([field, errors]) => {
+            if (errors && errors.length > 0) {
+              form.setError(field as keyof RegisterFormInput, {
+                message: errors.join(", "),
+              });
+            }
+          });
+        }
+
+        if (result.error) {
+          form.setError("root", { message: result.error });
+        }
         return;
       }
 
-      const {error:otpError} = await emailOtp.sendVerificationOtp({
-        email: data.email,
-        type: "email-verification",
-      })
+      const verifyOtpUrl = new URL("/verify-otp", window.location.origin);
 
-      if(otpError){
-        form.setError("root", {message: otpError.message ?? "Failed to send verification email!" })
-        return;
+      verifyOtpUrl.searchParams.set("email", result.data!.email);
+      verifyOtpUrl.searchParams.set("flow", "register");
+
+      if (result.data?.resumed) {
+        verifyOtpUrl.searchParams.set("resumed", "true");
       }
+      router.push(verifyOtpUrl.toString());
 
-      router.push(`/verify-otp?email=${encodeURIComponent(data.email)}&flow=registeration`)
-
-    })
+      // router.push(
+      //   `/verify-otp?email=${encodeURIComponent(data.email)}&flow=registeration&resumed=${result.data?.resumed ? "true" : "false"}`,
+      // );
+    });
   }
 
   return (
-    <form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
-      <FieldGroup className="gap-5">
-        <Controller
-          name="name"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="name">Full Name</FieldLabel>
-              <Input
-                {...field}
-                id="name"
-                aria-invalid={fieldState.invalid}
-                placeholder="Your Name"
-                autoComplete="name"
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          name="email"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                {...field}
-                id="email"
-                type="email" required
-                aria-invalid={fieldState.invalid}
-                placeholder="Your Email"
-                autoComplete="email"
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <div className="grid gap-5 sm:grid-cols-2">
+    <AuthFormPanel
+      title="Create your Account"
+      description="Join Fashion Shop to save favorites, track orders, and shop curated collections."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link
+            href={"/login"}
+            className="text-foreground font-medium underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <GoogleSignInButton />
+      <Marker variant="separator">
+        <MarkerContent className="text-muted-foreground tracking-[0.18rem text-[11px] font-medium uppercase">
+          or Continue With Email
+        </MarkerContent>
+      </Marker>
+      <form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
+        <FieldGroup className="gap-5">
           <Controller
-          name="password"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input
-                {...field}
-                id="password"
-                type="password"
-                aria-invalid={fieldState.invalid}
-                placeholder="Your Password"
-                autoComplete="password"
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          name="confirmPassword"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="confirmPassword">
-                Confirm Password
-              </FieldLabel>
-              <Input
-                {...field}
-                id="confirmPassword"
-                type="password"
-                aria-invalid={fieldState.invalid}
-                placeholder="Confirm Password"
-                autoComplete="confirmPassword"
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        </div>
-        {
-          form.formState.errors.root && (
+            name="name"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="name">Full Name</FieldLabel>
+                <Input
+                  {...field}
+                  id="name"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Your Name"
+                  autoComplete="name"
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+          <Controller
+            name="email"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  {...field}
+                  id="email"
+                  type="email"
+                  required
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Your Email"
+                  autoComplete="email"
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Controller
+              name="password"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="password">Password</FieldLabel>
+                  <Input
+                    {...field}
+                    id="password"
+                    type="password"
+                    aria-invalid={fieldState.invalid}
+                    placeholder="Your Password"
+                    autoComplete="password"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <Controller
+              name="confirmPassword"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="confirmPassword">
+                    Confirm Password
+                  </FieldLabel>
+                  <Input
+                    {...field}
+                    id="confirmPassword"
+                    type="password"
+                    aria-invalid={fieldState.invalid}
+                    placeholder="Confirm Password"
+                    autoComplete="confirmPassword"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </div>
+          {form.formState.errors.root && (
             <FieldError errors={[form.formState.errors.root]} />
-          )
-        }
-        <Button
-          type="submit"
-          className="h-11 w-full rounded-xl"
-          disabled={isPending}
-        >
-          {isPending ? "Creating Account" : "Create Account"}
-        </Button>
-      </FieldGroup>
-    </form>
+          )}
+          <Button
+            type="submit"
+            className="h-11 w-full rounded-xl"
+            disabled={isPending}
+          >
+            {isPending ? "Creating Account" : "Create Account"}
+          </Button>
+        </FieldGroup>
+      </form>
+    </AuthFormPanel>
   );
 }
