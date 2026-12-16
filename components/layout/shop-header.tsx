@@ -10,7 +10,7 @@ const ShopHeader = () => {
         <nav className="hidden md:flex items-center gap-2">
           {
             CATEGORIES.map((category) => (
-              <Link key={category.value} href={`/categories?category=${category.value}`} className="rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-muted hover:text-foreground" >
+              <Link key={category.value} href={`/?category=${category.value}`} className="rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-muted hover:text-foreground" >
                 {category.label}
               </Link>
             ))

@@ -1,4 +1,5 @@
 import { CategoryFilter } from "@/components/products/Category-filter";
+import ProductGrid from "@/components/products/Product-grid";
 import ProductGridSkeleton from "@/components/products/Product-Grid-Skeleton";
 import { CategoryValue } from "@/lib/porduct-utils";
 import { Suspense } from "react";
@@ -18,7 +19,7 @@ const ProductGridSection = async ({
     ? (category as CategoryValue)
     : undefined;
 
-  return <div className="">ProductGrid</div>;
+  return <ProductGrid category={selectedCategory} />;
 };
 
 export default function Home({

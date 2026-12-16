@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import ShopHeader from "@/components/layout/shop-header";
+import { FavouriteProvider } from "@/components/providers/favourite-prodvider";
+import { getUserFavourites } from "@/lib/data/favourites";
 
 const ShopLayoutFallback = () => {
   return (
@@ -42,15 +44,20 @@ const ShopLayoutFallback = () => {
 const ShopShell = async ({ children }: { children: React.ReactNode }) => {
   await connection(); //for production
   const session = await getSession();
+  const favouriteIds = session ? await getUserFavourites(session.user?.id) : [];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      {/* ShopHeader */}
-      <ShopHeader />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8">
-        {children}
-      </main>
-    </div>
+    <FavouriteProvider
+      key={session?.user?.id}
+      initialFavouriteIds={favouriteIds}
+    >
+      <div className="flex min-h-screen flex-col">
+        <ShopHeader />
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8">
+          {children}
+        </main>
+      </div>
+    </FavouriteProvider>
   );
 };
 

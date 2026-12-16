@@ -8,8 +8,7 @@ import { type CategoryValue, CATEGORIES } from "../../lib/porduct-utils";
 
 const CategoryFilterInner = () => {
   const searchParams = useSearchParams();
-  const activeCategory =
-    (searchParams.get("category") as CategoryValue) || "null";
+  const activeCategory = searchParams.get("category") as CategoryValue | null;
 
   return (
     <div className="flex flex-wrap gap-2">
