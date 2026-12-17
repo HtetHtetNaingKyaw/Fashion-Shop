@@ -1,5 +1,8 @@
-import React from "react";
+import { useTransition } from "react";
 import { Button } from "../ui/button";
+import { signIn } from "@/lib/auth-client";
+import { start } from "repl";
+import { sign } from "crypto";
 
 const GoogleIcon = () => {
   return (
@@ -33,10 +36,23 @@ const GoogleIcon = () => {
 };
 
 const GoogleSignInButton = () => {
+  const [isPending, startTransition] = useTransition();
+
+  const handleGoogleSignIn = () => {
+    startTransition(async () => {
+      await signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+    });
+  };
+
   return (
     <Button
       type="button"
       variant={"outline"}
+      disabled={isPending}
+      onClick={handleGoogleSignIn}
       className={
         "border-border/80 bg-background hover:bg-muted/40 h-11 w-full justify-center rounded-xl shadow-sm"
       }

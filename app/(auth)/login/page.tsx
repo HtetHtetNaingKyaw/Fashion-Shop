@@ -3,7 +3,14 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/auth/LoginForm";
+import { buildNoIndexMetadata } from "@/lib/seo";
 import { getSession } from "@/lib/session";
+
+export const metadata = buildNoIndexMetadata({
+  title: "Sign In",
+  description: "Sign in to your Fashion Shop account.",
+  path: "/login",
+});
 
 const LoginPageContent = async () => {
   const session = await getSession();

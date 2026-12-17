@@ -25,8 +25,17 @@ if (!pooledUrl || !unpooledUrl) {
   throw new Error("Missing database connection environment variables");
 }
 
+// pg-connection-string treats `prefer`, `require`, and `verify-ca` as
+// aliases for `verify-full` and logs a deprecation warning. Normalize the
+// URL explicitly so the behavior is unchanged and the warning is gone.
+const normalizeSslMode = (url: string) =>
+  url.replace(
+    /([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/i,
+    "$1verify-full",
+  );
+
 const adapter = new PrismaNeon({
-  connectionString: pooledUrl,
+  connectionString: normalizeSslMode(pooledUrl),
 });
 
 const prisma =
@@ -39,7 +48,7 @@ if (process.env.NODE_ENV !== "production") {
 export const contract = contractFromJson<Contract>(contractJson);
 
 export const db = postgres({
-  url: unpooledUrl,
+  url: normalizeSslMode(unpooledUrl),
   contract,
 });
 

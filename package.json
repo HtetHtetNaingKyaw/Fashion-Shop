@@ -6,12 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build",
-    "postinstall": "prisma generate",
+    "vercel-build": "prisma7 generate && prisma contract emit && next build",
+    "postinstall": "prisma7 generate && prisma contract emit",
     "prisma7:generate": "prisma7 generate",
-    "prisma8:migrate": "prisma db migrate --advance-ref db",
-    "lint": "eslint",
-    "contract:emit": "prisma contract emit"
+    "lint": "eslint"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

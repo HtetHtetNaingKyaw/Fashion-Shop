@@ -1,6 +1,10 @@
 import { CategoryValue } from "../porduct-utils";
 import { db } from "../prisma";
-import { ProductsPageResult } from "../product-type";
+import {
+  ProductDetailItem,
+  ProductListItem,
+  ProductsPageResult,
+} from "../product-type";
 import { serialize } from "../serialize";
 
 export const queryProductPage = async (
@@ -44,4 +48,31 @@ export const queryProductPage = async (
     nextCursor,
     hasMore,
   }) as unknown as ProductsPageResult;
+};
+
+export const queryProductPageDetail = async (slug: string) => {
+  const product = await db.orm.public.Product.where({
+    slug,
+    isActive: true,
+  })
+    .include("productVariants", (variant) =>
+      variant.select("id", "size", "color", "stock", "imageUrl"),
+    )
+    .first();
+
+  return serialize(product) as unknown as ProductDetailItem | null;
+};
+
+export type SitemapProduct = {
+  slug: string;
+  updatedAt: string;
+};
+
+export const querySitemapProducts = async (): Promise<SitemapProduct[]> => {
+  const products = await db.orm.public.Product.where({ isActive: true })
+    .select("slug", "updatedAt")
+    .orderBy([(p) => p.updatedAt.desc()])
+    .all();
+
+  return serialize(products) as unknown as SitemapProduct[];
 };

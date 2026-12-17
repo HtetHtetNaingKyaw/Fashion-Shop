@@ -17,6 +17,15 @@ export type ProductListItem = {
   productVariants: ProductVariantListItem[];
 };
 
+export type ProductDetailVariantItem = ProductVariantListItem & {
+  imageUrl: string | null;
+};
+
+export type ProductDetailItem = Omit<ProductListItem, "productVariants"> & {
+  description: string | null;
+  productVariants: ProductDetailVariantItem[];
+};
+
 export type ProductsPageResult = {
   items: ProductListItem[];
   nextCursor: string | null;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CATEGORIES } from "../../lib/porduct-utils";
 import UserNav from "./user-nav";
+import { ShoppingBasket } from "lucide-react";
 
 const ShopHeader = () => {
   return (
@@ -18,7 +19,7 @@ const ShopHeader = () => {
         </nav>
         <div className="flex items-center gap-1">
           <Link href={"/cart"} className="rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-muted hover:text-foreground" >
-            Cart
+           <ShoppingBasket />
           </Link>
           <UserNav />
         </div>

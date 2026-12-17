@@ -2,7 +2,15 @@ import { CategoryFilter } from "@/components/products/Category-filter";
 import ProductGrid from "@/components/products/Product-grid";
 import ProductGridSkeleton from "@/components/products/Product-Grid-Skeleton";
 import { CategoryValue } from "@/lib/porduct-utils";
+import { buildMetadata } from "@/lib/seo";
 import { Suspense } from "react";
+
+export const metadata = buildMetadata({
+  title: "Shop Collection",
+  description:
+    "Browse the latest fashion for men, women, teens and kids. Shop clothing and accessories with fast delivery and easy returns.",
+  path: "/",
+});
 
 type ProductGridSectionProps = {
   searchParams: Promise<{

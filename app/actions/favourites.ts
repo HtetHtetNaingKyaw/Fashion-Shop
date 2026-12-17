@@ -14,7 +14,7 @@ export const toggleFavouriteActions = async (input: unknown) => {
   if (!session) {
     return {
       success: false,
-      error: "authenticated",
+      error: "unauthenticated",
     };
   }
 

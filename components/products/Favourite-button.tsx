@@ -39,7 +39,7 @@ const FavouriteButton = ({ productId, className }: FavouriteButtonProps) => {
 
         if (!res.success) {
           setFavourite(productId, previouslyFavourite);
-          if (res.error == "authenticated") {
+          if (res.error == "unauthenticated") {
             router.push("/login");
             return;
           }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "../ui/button";
-import { UserIcon } from "lucide-react";
+import { LogOut, UserIcon } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
@@ -34,7 +34,7 @@ const UserNavClient = ({ session }: UserNavClientProps) => {
 
   return (
     <Button variant={"ghost"} onClick={handleSignOut}>
-      Log out
+      <LogOut />
     </Button>
   );
 };
