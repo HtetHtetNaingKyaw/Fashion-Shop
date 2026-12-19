@@ -2,7 +2,6 @@ import { CategoryValue } from "../porduct-utils";
 import { db } from "../prisma";
 import {
   ProductDetailItem,
-  ProductListItem,
   ProductsPageResult,
 } from "../product-type";
 import { serialize } from "../serialize";

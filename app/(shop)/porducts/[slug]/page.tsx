@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import ProductDetailClient from "@/components/products/Product-Detail-Client";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buildNoIndexMetadata, buildProductMetadata } from "@/lib/seo";
 import { getProductBySlug } from "@/lib/products";
-import { MoveLeft } from "lucide-react";
+import BackToHome from "@/components/back-home";
 
 type ProductPageProps = {
   params: Promise<{
@@ -62,12 +60,7 @@ const ProductDetailSkeleton = () => {
 const ProductPage = async ({ params }: ProductPageProps) => {
   return (
     <div className="flex flex-col gap-6">
-      <Button variant={"ghost"} className={"w-fit px-0"}>
-        <Link href={"/"} className="flex items-center gap-2">
-          <MoveLeft />
-          <div className="">Back To Product</div>
-        </Link>
-      </Button>
+      <BackToHome />
       <Suspense fallback={<ProductDetailSkeleton />}>
         <ProductDetailPage params={params} />
       </Suspense>

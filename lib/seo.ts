@@ -5,9 +5,7 @@ export const SITE_LOCALE = "en_US";
 export const SITE_DESCRIPTION =
   "Shop the latest fashion for men, women, teens and kids at Fashion Shop. Discover clothing, accessories and more with fast delivery and easy returns.";
 
-const FALLBACK_SITE_URL = "http://localhost:3000";
-
-const normalizeUrl = (value: string | undefined): string | null => {
+const siteUrl = (value: string | undefined) => {
   if (!value) return null;
 
   try {
@@ -18,17 +16,13 @@ const normalizeUrl = (value: string | undefined): string | null => {
 };
 
 export const SITE_URL =
-  normalizeUrl(process.env.NEXT_PUBLIC_SITE_URL) ??
-  normalizeUrl(process.env.BETTER_AUTH_URL) ??
-  FALLBACK_SITE_URL;
+  siteUrl(process.env.NEXT_PUBLIC_SITE_URL) ??
+  siteUrl(process.env.BETTER_AUTH_URL) ??
+  "http://localhost:3000";
 
-export const absoluteUrl = (path = "/"): string =>
+export const absoluteUrl = (path = "/") =>
   new URL(path, SITE_URL).toString();
 
-/**
- * Robots directive for private or non-indexable pages
- * (auth, cart, account, error pages, etc.).
- */
 export const noIndexMetadata: Metadata = {
   robots: {
     index: false,
@@ -45,10 +39,6 @@ export const noIndexMetadata: Metadata = {
   },
 };
 
-/**
- * Root metadata applied in `app/layout.tsx`.
- * `metadataBase` lets child segments use relative URLs for canonical and OG images.
- */
 export const siteMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -87,47 +77,28 @@ export const siteMetadata: Metadata = {
   },
 };
 
-type MetadataImage = string | { url: string; alt?: string };
-
-type BuildMetadataOptions = {
-  /** Page title. The root layout appends "| Fashion Shop" automatically. */
+type BuildMetadataInput = {
   title: string;
-  /** Page description. Falls back to the site description. */
   description?: string;
-  /** Route path used for canonical, Open Graph and Twitter URLs (e.g. `/porducts/tee`). */
   path?: string;
-  /** Absolute or root-relative image URL used for social previews. */
-  image?: MetadataImage | null;
-  /** Open Graph type. Defaults to `"website"`. */
+  image?: string | { url: string; alt?: string } | null;
   type?: "website" | "article";
-  /** Adds `noindex, nofollow` robots directives. Use for private/utility pages. */
   noIndex?: boolean;
 };
 
-/**
- * Builds a complete, consistent `Metadata` object for a page.
- *
- * @example
- * export const metadata = buildMetadata({
- *   title: "Shop Collection",
- *   description: "Browse the latest fashion.",
- *   path: "/",
- * });
- */
-export function buildMetadata({
+export const buildMetadata = ({
   title,
   description = SITE_DESCRIPTION,
   path = "/",
   image,
   type = "website",
   noIndex = false,
-}: BuildMetadataOptions): Metadata {
+}: BuildMetadataInput): Metadata => {
   const resolvedImage = image
     ? typeof image === "string"
       ? { url: image, alt: title }
       : { alt: title, ...image }
-    : undefined;
-  const images = resolvedImage ? [resolvedImage] : undefined;
+    : null;
 
   return {
     title,
@@ -142,17 +113,17 @@ export function buildMetadata({
       url: path,
       siteName: SITE_NAME,
       locale: SITE_LOCALE,
-      ...(images ? { images } : {}),
+      ...(resolvedImage ? { images: [resolvedImage] } : {}),
     },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      card: resolvedImage ? "summary_large_image" : "summary",
       title,
       description,
-      ...(images ? { images: images.map((item) => item.url) } : {}),
+      ...(resolvedImage ? { images: [resolvedImage.url] } : {}),
     },
     ...(noIndex ? noIndexMetadata : {}),
   };
-}
+};
 
 type ProductMetadataInput = {
   name: string;
@@ -161,31 +132,22 @@ type ProductMetadataInput = {
   imageUrl?: string | null;
 };
 
-/**
- * Builds metadata for a product detail page.
- * Route matches the existing `app/(shop)/porducts/[slug]` segment.
- */
-export function buildProductMetadata({
+export const buildProductMetadata = ({
   name,
   slug,
   description,
   imageUrl,
-}: ProductMetadataInput): Metadata {
-  const resolvedDescription =
-    description?.trim() || `Shop ${name} at ${SITE_NAME}. ${SITE_DESCRIPTION}`;
-
+}: ProductMetadataInput): Metadata => {
   return buildMetadata({
     title: name,
-    description: resolvedDescription,
+    description:
+      description?.trim() || `Shop ${name} at ${SITE_NAME}. ${SITE_DESCRIPTION}`,
     path: `/porducts/${slug}`,
-    image: imageUrl ?? undefined,
+    image: imageUrl,
   });
-}
+};
 
-/**
- * Metadata for pages that should never be indexed (login, register, cart, 404, etc.).
- */
-export function buildNoIndexMetadata({
+export const buildNoIndexMetadata = ({
   title,
   description = SITE_DESCRIPTION,
   path,
@@ -193,11 +155,11 @@ export function buildNoIndexMetadata({
   title: string;
   description?: string;
   path?: string;
-}): Metadata {
+}): Metadata => {
   return buildMetadata({
     title,
     description,
     path,
     noIndex: true,
   });
-}
+};
