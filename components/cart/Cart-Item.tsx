@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { CartItemView } from "@/lib/cart-type";
 import { formatPrice } from "@/lib/porduct-utils";
-import { cn } from "@/lib/utils";
 
 type CartItemProps = {
   item: CartItemView;
@@ -47,7 +46,10 @@ const CartItem = ({ item }: CartItemProps) => {
       });
 
       if (!result.success) {
-        showError("Could not update quantity", "error" in result ? result.error : null);
+        showError(
+          "Could not update quantity",
+          "error" in result ? result.error : null,
+        );
       }
     });
   };
@@ -59,18 +61,16 @@ const CartItem = ({ item }: CartItemProps) => {
       });
 
       if (!result.success) {
-        showError("Could not remove item", "error" in result ? result.error : null);
+        showError(
+          "Could not remove item",
+          "error" in result ? result.error : null,
+        );
       }
     });
   };
 
   return (
-    <div
-      className={cn(
-        "bg-card flex gap-4 rounded-xl border p-4 transition-opacity",
-        isPending && "opacity-60",
-      )}
-    >
+    <div className="bg-card flex gap-4 rounded-xl border p-4">
       <div className="bg-muted relative size-24 shrink-0 overflow-hidden rounded-lg sm:size-28">
         {imageUrl ? (
           <Image

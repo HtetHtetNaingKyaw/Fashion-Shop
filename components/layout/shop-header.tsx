@@ -21,7 +21,7 @@ const ShopHeader = ({ cartCount }: ShopHeaderProps) => {
             ))
           }
         </nav>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-4">
           <CartIcon count={cartCount} />
           <UserNav />
         </div>

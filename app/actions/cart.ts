@@ -137,12 +137,43 @@ export const UpdateCartItemQuantityAction = async (input: unknown) => {
         };
       }
 
-      const updated = await tx.orm.public.CartItem.where({
+      const existingCartItem = await tx.orm.public.CartItem.where({
         userId: session.user.id,
         productVariantId,
-      }).update({ quantity });
+      })
+        .select("quantity")
+        .first();
 
-      if (!updated) {
+      if (!existingCartItem) {
+        return {
+          success: false,
+          error: "Cart item not found",
+        };
+      }
+
+      const delta = quantity - existingCartItem.quantity;
+
+      if (delta === 0) {
+        return { success: true };
+      }
+
+      const updatePlan = tx.sql.public.cart_item
+        .update((fields, fns) => ({
+          quantity: fns.raw`${fields.quantity} + ${delta}`.returns(
+            "pg/int4@1",
+          ),
+        }))
+        .where((fields, fns) =>
+          fns.and(
+            fns.eq(fields.userId, session.user.id),
+            fns.eq(fields.productVariantId, productVariantId),
+          ),
+        )
+        .build();
+
+      const { affectedRows } = await tx.execute(updatePlan);
+
+      if (affectedRows === 0) {
         return {
           success: false,
           error: "Cart item not found",
