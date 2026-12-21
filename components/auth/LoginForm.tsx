@@ -18,12 +18,14 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { LoginFormInput, loginSchema } from "@/lib/validations/auth";
 import AuthFormPanel from "./auth-form-panel";
 import Link from "next/link";
 import GoogleSignInButton from "./google-signin-btn";
 import { validateLoginCredentials } from "@/app/actions/auth";
 import { sanitizeCallbackUrl } from "@/lib/auth/safe-redirect";
+import { Ghost } from "lucide-react";
 
 function LoginFormInner() {
   const router = useRouter();
@@ -140,13 +142,12 @@ function LoginFormInner() {
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="password">Password</FieldLabel>
-                <Input
+                <PasswordInput
                   {...field}
                   id="password"
-                  type="password"
                   aria-invalid={fieldState.invalid}
                   placeholder="Your Password"
-                  autoComplete="password"
+                  autoComplete="current-password"
                 />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
@@ -157,12 +158,22 @@ function LoginFormInner() {
           {form.formState.errors.root && (
             <FieldError errors={[form.formState.errors.root]} />
           )}
+          
+
           <Button
             type="submit"
             className="h-11 w-full rounded-xl"
             disabled={isPending}
           >
             {isPending ? "Verifying..." : "Continue to Verify"}
+          </Button>
+          <Button
+            variant="link"
+            className="self-end"
+            nativeButton={false}
+            render={<Link href="/forgot-password" />}
+          >
+            Forgot Password?
           </Button>
         </FieldGroup>
       </form>

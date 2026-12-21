@@ -18,6 +18,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { RegisterFormInput, registerSchema } from "@/lib/validations/auth";
 import { signUp, emailOtp } from "@/lib/auth-client";
 import { registerUser } from "@/app/actions/auth";
@@ -153,13 +154,12 @@ export function SignupForm() {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id="password"
-                    type="password"
                     aria-invalid={fieldState.invalid}
                     placeholder="Your Password"
-                    autoComplete="password"
+                    autoComplete="new-password"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -175,13 +175,12 @@ export function SignupForm() {
                   <FieldLabel htmlFor="confirmPassword">
                     Confirm Password
                   </FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id="confirmPassword"
-                    type="password"
                     aria-invalid={fieldState.invalid}
                     placeholder="Confirm Password"
-                    autoComplete="confirmPassword"
+                    autoComplete="new-password"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
