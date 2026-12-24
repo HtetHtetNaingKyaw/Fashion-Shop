@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import ProductDetailClient from "@/components/products/Product-Detail-Client";
-import { Skeleton } from "@/components/ui/skeleton";
+import ProductDetailSkeleton from "@/components/products/Product-Detail-Skeleton";
 import { buildNoIndexMetadata, buildProductMetadata } from "@/lib/seo";
 import { getProductBySlug } from "@/lib/products";
 import BackToHome from "@/components/back-home";
@@ -41,20 +41,6 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
   }
 
   return <ProductDetailClient product={product} />;
-};
-
-const ProductDetailSkeleton = () => {
-  return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Skeleton className="aspect-3/4 w-full rounded-xl" />
-      <div className="felx-col flex gap-4">
-        <Skeleton className="h-8 w-3/4" />
-        <Skeleton className="h-6 w-1/4" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-10 w-full" />
-      </div>
-    </div>
-  );
 };
 
 const ProductPage = async ({ params }: ProductPageProps) => {
