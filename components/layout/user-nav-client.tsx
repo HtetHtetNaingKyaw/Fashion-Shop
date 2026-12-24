@@ -63,6 +63,7 @@ const UserNavClient = ({ session }: UserNavClientProps) => {
       <Button
         variant="ghost"
         size="icon"
+        nativeButton={false}
         render={<Link href="/login" />}
         aria-label="Sign in"
       >

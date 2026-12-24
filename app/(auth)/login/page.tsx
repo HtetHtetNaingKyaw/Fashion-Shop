@@ -1,7 +1,7 @@
-
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
+import LoginSkeleton from "@/components/auth/Login-Skeleton";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { buildNoIndexMetadata } from "@/lib/seo";
 import { getSession } from "@/lib/session";
@@ -24,7 +24,7 @@ const LoginPageContent = async () => {
 
 const Login = () => {
   return (
-    <Suspense fallback={<div>Loading login page...</div>}>
+    <Suspense fallback={<LoginSkeleton />}>
       <LoginPageContent />
     </Suspense>
   );
